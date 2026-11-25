@@ -90,6 +90,14 @@ __pycache__/
 !/packages/xmtr-bin/PKGBUILD
 !/packages/xmtr-bin/.SRCINFO
 !/packages/xmtr-bin/.gitignore
+!/packages/vento/
+/packages/vento/*
+!/packages/vento/PKGBUILD
+!/packages/vento/.SRCINFO
+!/packages/vento-bin/
+/packages/vento-bin/*
+!/packages/vento-bin/PKGBUILD
+!/packages/vento-bin/.SRCINFO
 /packages/wakatime/*
 !/packages/wakatime/PKGBUILD
 !/packages/wakatime/.SRCINFO

@@ -39,6 +39,7 @@ case "$pkgbase" in
     opencl-vanity-gpg|opencl-vanity-gpg-bin) required_entry=/usr/bin/opencl_vanity_gpg ;;
     wakatime) required_entry=/usr/bin/wakatime ;;
     xmtr|xmtr-bin) required_entry=/usr/bin/xmtr ;;
+    vento|vento-bin) required_entry=/usr/bin/vento ;;
     *) printf 'Unknown or disabled package: %s\n' "$pkgbase" >&2; exit 2 ;;
 esac
 [[ "$entry" == "$required_entry" && -f /verify.py && -d /work/recipe && ! -L /work/recipe ]]

@@ -25,6 +25,13 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'aarch64'):
                 update.github_release({'upstream': 'o/r'}, 'pkgver=1.9\n', info)
 
+    def test_single_number_version_does_not_rewrite_digits_inside_asset_names(self):
+        release = {'tag_name': 'v9', 'assets': [{'name': 'vento-x86_64-linux-gnu.tar.gz'}]}
+        info = {'source_x86_64': ['vento-8-x86_64.tar.gz::https://github.com/o/r/releases/download/v8/vento-x86_64-linux-gnu.tar.gz']}
+        with patch.object(update, 'fetch', return_value=__import__('json').dumps([release]).encode()):
+            result = update.github_release({'upstream': 'o/r'}, 'pkgver="8"\n', info)
+        self.assertEqual(result['fields'], {'pkgver': '9'})
+
     def test_disabled_packages_never_fetch(self):
         with patch.object(update, 'fetch', side_effect=AssertionError('Network forbidden')):
             for name in ['honk-core', 'fastflowlm', 'fastflowlm-git', 'sherpa-onnx-bin', 'yukigram-desktop']:

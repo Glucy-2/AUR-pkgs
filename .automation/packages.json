@@ -155,6 +155,26 @@
     ]
   },
   {
+    "pkgbase": "vento",
+    "enabled": true,
+    "detector": "github-release",
+    "upstream": "pgaskin/vento",
+    "files": [
+      "PKGBUILD",
+      ".SRCINFO"
+    ]
+  },
+  {
+    "pkgbase": "vento-bin",
+    "enabled": true,
+    "detector": "github-release",
+    "upstream": "pgaskin/vento",
+    "files": [
+      "PKGBUILD",
+      ".SRCINFO"
+    ]
+  },
+  {
     "pkgbase": "honk-core",
     "enabled": false,
     "detector": "disabled",

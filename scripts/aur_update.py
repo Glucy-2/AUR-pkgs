@@ -128,7 +128,9 @@ def github_release(row, recipe, info):
             for source in sources:
                 url = source.split('::')[-1]
                 if '/releases/download/' in url:
-                    required.append(urllib.parse.urlparse(url.replace(current, version)).path.rsplit('/', 1)[-1])
+                    # Replace only whole version numbers, never digits inside e.g. "x86_64".
+                    asset_url = re.sub(r'(?<![0-9.])' + re.escape(current) + r'(?![0-9.])', version, url)
+                    required.append(urllib.parse.urlparse(asset_url).path.rsplit('/', 1)[-1])
     missing = sorted(set(required) - assets)
     if missing:
         raise ValueError('Candidate release missing exact architecture assets: ' + ', '.join(missing))

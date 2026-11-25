@@ -23,6 +23,8 @@ SUM_ARRAY = re.compile(
 
 
 VCS_PACKAGES = {'nali-nt-git', 'mcping-git'}
+# Release-tracking source packages whose only source is a git tag; they are not VCS packages.
+TAG_PINNED_PACKAGES = {'vento'}
 
 def require(condition, message):
     if not condition:
@@ -144,7 +146,9 @@ def checksum_schema(pkgbase, fields):
         sums.setdefault(group, set()).add(algorithm)
         for source, digest in zip(groups[group], values):
             if digest == 'SKIP':
-                require(pkgbase in VCS_PACKAGES and source_location(source).startswith('git+'),
+                tag_pinned = (pkgbase in TAG_PINNED_PACKAGES and source_location(source).startswith('git+')
+                              and source_location(source).endswith('#tag=v' + one(fields, 'pkgver')))
+                require(tag_pinned or (pkgbase in VCS_PACKAGES and source_location(source).startswith('git+')),
                         f'Unapproved SKIP checksum: {source}')
             else:
                 require(re.fullmatch(r'[0-9a-fA-F]{' + str(ALGORITHMS[algorithm]) + '}', digest),
