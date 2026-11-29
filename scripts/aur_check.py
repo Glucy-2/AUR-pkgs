@@ -20,6 +20,7 @@ ENTRIES = {
     'opencl-vanity-gpg-bin': 'usr/bin/opencl_vanity_gpg', 'wakatime': 'usr/bin/wakatime',
     'xmtr': 'usr/bin/xmtr', 'xmtr-bin': 'usr/bin/xmtr',
     'vento': 'usr/bin/vento', 'vento-bin': 'usr/bin/vento',
+    'lapower': 'usr/bin/lapower', 'lapower-bin': 'usr/bin/lapower',
 }
 
 

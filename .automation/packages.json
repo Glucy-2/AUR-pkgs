@@ -175,6 +175,26 @@
     ]
   },
   {
+    "pkgbase": "lapower",
+    "enabled": true,
+    "detector": "github-release",
+    "upstream": "KHWLGH/laPower",
+    "files": [
+      "PKGBUILD",
+      ".SRCINFO"
+    ]
+  },
+  {
+    "pkgbase": "lapower-bin",
+    "enabled": true,
+    "detector": "github-release",
+    "upstream": "KHWLGH/laPower",
+    "files": [
+      "PKGBUILD",
+      ".SRCINFO"
+    ]
+  },
+  {
     "pkgbase": "honk-core",
     "enabled": false,
     "detector": "disabled",

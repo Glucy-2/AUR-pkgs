@@ -40,6 +40,7 @@ case "$pkgbase" in
     wakatime) required_entry=/usr/bin/wakatime ;;
     xmtr|xmtr-bin) required_entry=/usr/bin/xmtr ;;
     vento|vento-bin) required_entry=/usr/bin/vento ;;
+    lapower|lapower-bin) required_entry=/usr/bin/lapower ;;
     *) printf 'Unknown or disabled package: %s\n' "$pkgbase" >&2; exit 2 ;;
 esac
 [[ "$entry" == "$required_entry" && -f /verify.py && -d /work/recipe && ! -L /work/recipe ]]
