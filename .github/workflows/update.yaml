@@ -103,16 +103,14 @@ jobs:
       - name: Run unit tests
         run: python3 -m unittest discover -s scripts/tests -v
 
+  # One job for all packages, run one after another, so the Arch repository databases, the
+  # base-devel upgrade and shared build dependencies are downloaded once (AUR_PACMAN_CACHE),
+  # not once per package. A failing package does not stop the others.
   check:
     needs: matrix
     if: needs.matrix.outputs.packages != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 330
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        package: ${{ fromJson(needs.matrix.outputs.packages) }}
+    timeout-minutes: 350
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -125,34 +123,38 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libarchive-tools
           docker pull archlinux:base-devel
-      - name: Check and build ${{ matrix.package }}
+      - name: Check and build packages
         env:
           GH_TOKEN: ${{ github.token }}
-          PACKAGE: ${{ matrix.package }}
+          PACKAGES: ${{ needs.matrix.outputs.packages }}
+          AUR_PACMAN_CACHE: ${{ runner.temp }}/pacman-cache
         run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/work/$PACKAGE" "$RUNNER_TEMP/results"
-          python3 scripts/aur_update.py check --package "$PACKAGE" \
-            --work-dir "$RUNNER_TEMP/work/$PACKAGE" \
-            --result-dir "$RUNNER_TEMP/results"
-      - name: Stage artifact
-        if: always()
-        env:
-          PACKAGE: ${{ matrix.package }}
-        run: |
-          set -euo pipefail
+          set -uo pipefail
           mkdir -p "$RUNNER_TEMP/upload/results" "$RUNNER_TEMP/upload/logs"
-          if [ -d "$RUNNER_TEMP/results/$PACKAGE" ]; then
-            cp -a "$RUNNER_TEMP/results/$PACKAGE" "$RUNNER_TEMP/upload/results/"
-          fi
-          if [ -d "$RUNNER_TEMP/work/$PACKAGE/logs" ]; then
-            cp -a "$RUNNER_TEMP/work/$PACKAGE/logs" "$RUNNER_TEMP/upload/logs/$PACKAGE"
-          fi
+          failed=0
+          for PACKAGE in $(jq -r '.[]' <<< "$PACKAGES"); do
+            echo "::group::$PACKAGE"
+            work="$RUNNER_TEMP/work/$PACKAGE"
+            results="$RUNNER_TEMP/results/$PACKAGE"
+            mkdir -p "$work"
+            python3 scripts/aur_update.py check --package "$PACKAGE" \
+              --work-dir "$work" --result-dir "$results" || failed=1
+            if [ -d "$results/$PACKAGE" ]; then
+              cp -a "$results/$PACKAGE" "$RUNNER_TEMP/upload/results/"
+            fi
+            if [ -d "$work/logs" ]; then
+              cp -a "$work/logs" "$RUNNER_TEMP/upload/logs/$PACKAGE"
+            fi
+            # Build trees are large; keep the runner's disk for the next package.
+            rm -rf "$work"
+            echo "::endgroup::"
+          done
+          exit "$failed"
       - name: Upload results and logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: results-${{ matrix.package }}
+          name: results-all
           path: ${{ runner.temp }}/upload
           include-hidden-files: true
           if-no-files-found: warn

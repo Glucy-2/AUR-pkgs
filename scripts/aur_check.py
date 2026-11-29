@@ -1,6 +1,7 @@
 """Host-side orchestration; package code runs only in disposable Arch containers."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -126,6 +127,14 @@ def attempt(work, logs, row, files, mode, label):
     command = ['docker', 'run', '--rm']
     for key in ('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy', 'NO_PROXY', 'no_proxy'):
         command.extend(['-e', key + '='])
+    # An optional host directory shared by the containers of one job, so that repository
+    # databases and packages are downloaded once. pacman still verifies cached packages.
+    cache = os.environ.get('AUR_PACMAN_CACHE')
+    if cache:
+        for name, target in (('pkg', '/var/cache/pacman/pkg'), ('sync', '/var/lib/pacman/sync')):
+            source = Path(cache).absolute() / name
+            source.mkdir(parents=True, exist_ok=True)
+            command.extend(['--mount', f'type=bind,src={source},dst={target}'])
     # Bind immutable copies: checkout edits must not change a running Bash stream.
     with tempfile.TemporaryDirectory(prefix='aur-build-entry-') as directory:
         scripts = Path(directory)

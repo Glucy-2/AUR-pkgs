@@ -63,7 +63,8 @@ Glucy2 的 AUR 软件包仓库，带有自动检测上游更新、隔离构建�
   - `package`：包名，或 `all`
   - `dry_run`：默认 `true`，只检查和显示差异，不写任何远端
 - 推送到 `main` 且修改了包、脚本或注册表时也会运行；Pull Request 只做检查，拿不到密钥
-- 流程：`matrix`（生成包列表）→ `unit-tests` → `check`（每包一个并行任务，上传结果）→ `publish`（用下载的结果发布）
+- 流程：`matrix`（生成包列表）→ `unit-tests` → `check`（一个任务按顺序检查所有包，共用 pacman 包与数据库缓存，上传结果）→ `publish`（用下载的结果发布）
+- 容器里的 pacman 使用多个官方镜像（`geo.mirror.pkgbuild.com` 优先，其余作后备）；设置 `AUR_PACMAN_CACHE=<目录>` 可在本地多次检查之间共用包缓存和数据库
 - 发布步骤只运行 `aur_update.py publish`，不会执行任何包内脚本
 
 ## 本地使用

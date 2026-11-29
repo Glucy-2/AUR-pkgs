@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run only in a disposable official Arch container; /work is the sole writable mount.
+# Run only in a disposable official Arch container; /work is the only writable mount, plus the
+# optional pacman package/database cache that aur_check.py shares between runs of one job.
 set -Eeuo pipefail
 umask 022
 export LC_ALL=C
@@ -53,8 +54,14 @@ for directory in build sources packages; do
     fi
 done
 
-# Use Arch's official geographical mirror, not the image's stale mirror ordering.
-printf '%s\n' 'Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch' > /etc/pacman.d/mirrorlist
+# Official Arch mirrors, not the image's stale mirror ordering. pacman falls back to the next
+# server when one cannot be reached, so a single mirror outage does not fail the check.
+cat > /etc/pacman.d/mirrorlist <<'EOF'
+Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch
+Server = https://mirror.rackspace.com/archlinux/$repo/os/$arch
+Server = https://mirror.leaseweb.net/archlinux/$repo/os/$arch
+Server = https://mirrors.mit.edu/archlinux/$repo/os/$arch
+EOF
 # Mirror throughput can dip below pacman's default low-speed limit; retry transient failures.
 sed -i 's/^#\?\s*DisableDownloadTimeout.*//; /^\[options\]/a DisableDownloadTimeout' /etc/pacman.conf
 retry() {
