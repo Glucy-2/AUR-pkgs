@@ -32,7 +32,7 @@ def registry():
 def packages(name='all'):
     rows = registry()
     if name == 'all':
-        return [r for r in rows if r['enabled']]
+        return sorted((r for r in rows if r['enabled']), key=lambda r: r['pkgbase'])
     row = next((r for r in rows if r['pkgbase'] == name), None)
     if row is None:
         raise ValueError(f'Unknown/removed package: {name}')

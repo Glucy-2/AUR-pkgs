@@ -32,6 +32,12 @@ class ReleaseTests(unittest.TestCase):
             result = update.github_release({'upstream': 'o/r'}, 'pkgver="8"\n', info)
         self.assertEqual(result['fields'], {'pkgver': '9'})
 
+    def test_all_enabled_packages_are_in_alphabetical_order(self):
+        names = [row['pkgbase'] for row in update.packages('all')]
+        self.assertEqual(names, sorted(names))
+        self.assertEqual(len(names), len(set(names)))
+        self.assertNotIn('honk-core', names)
+
     def test_disabled_packages_never_fetch(self):
         with patch.object(update, 'fetch', side_effect=AssertionError('Network forbidden')):
             for name in ['honk-core', 'fastflowlm', 'fastflowlm-git', 'sherpa-onnx-bin', 'yukigram-desktop']:
