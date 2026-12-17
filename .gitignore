@@ -109,6 +109,12 @@ __pycache__/
 !/packages/lapower-bin/PKGBUILD
 !/packages/lapower-bin/.SRCINFO
 !/packages/lapower-bin/.gitignore
+!/packages/libfprint-omsmoc/
+/packages/libfprint-omsmoc/*
+!/packages/libfprint-omsmoc/PKGBUILD
+!/packages/libfprint-omsmoc/.SRCINFO
+!/packages/libfprint-omsmoc/.gitignore
+!/packages/libfprint-omsmoc/70-oms-fingerprint.rules
 !/packages/wakatime/
 /packages/wakatime/*
 !/packages/wakatime/PKGBUILD
