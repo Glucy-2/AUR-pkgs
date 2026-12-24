@@ -223,6 +223,26 @@
     ]
   },
   {
+    "pkgbase": "whatcable-linux-cli-git",
+    "enabled": false,
+    "detector": "disabled",
+    "upstream": null,
+    "files": [
+      "PKGBUILD",
+      ".SRCINFO"
+    ]
+  },
+  {
+    "pkgbase": "whatcable-plasmoid-git",
+    "enabled": false,
+    "detector": "disabled",
+    "upstream": null,
+    "files": [
+      "PKGBUILD",
+      ".SRCINFO"
+    ]
+  },
+  {
     "pkgbase": "sherpa-onnx-bin",
     "enabled": false,
     "detector": "disabled",

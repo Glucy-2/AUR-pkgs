@@ -120,6 +120,16 @@ __pycache__/
 !/packages/wakatime/PKGBUILD
 !/packages/wakatime/.SRCINFO
 !/packages/wakatime/.gitignore
+!/packages/whatcable-linux-cli-git/
+/packages/whatcable-linux-cli-git/*
+!/packages/whatcable-linux-cli-git/PKGBUILD
+!/packages/whatcable-linux-cli-git/.SRCINFO
+!/packages/whatcable-linux-cli-git/.gitignore
+!/packages/whatcable-plasmoid-git/
+/packages/whatcable-plasmoid-git/*
+!/packages/whatcable-plasmoid-git/PKGBUILD
+!/packages/whatcable-plasmoid-git/.SRCINFO
+!/packages/whatcable-plasmoid-git/.gitignore
 !/packages/honk-core/
 /packages/honk-core/*
 !/packages/honk-core/PKGBUILD
