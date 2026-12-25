@@ -1,0 +1,19 @@
+pkgbase = vkpeak-bin
+	pkgdesc = A tool which profiles Vulkan devices to find their peak capacities. (Binary Package)
+	pkgver = 20260527
+	pkgrel = 1
+	url = https://github.com/nihui/vkpeak
+	arch = x86_64
+	license = MIT
+	depends = glibc
+	depends = gcc-libs
+	depends = vulkan-icd-loader
+	optdepends = vulkan-driver: Vulkan ICD driver
+	provides = vkpeak
+	conflicts = vkpeak
+	options = !strip
+	options = !debug
+	source_x86_64 = https://github.com/nihui/vkpeak/releases/download/20260527/vkpeak-20260527-linux.zip
+	sha256sums_x86_64 = 2c0970b8805726d841f39d03f8c9ec58f55925167b55ed578a3b0385937992c2
+
+pkgname = vkpeak-bin
