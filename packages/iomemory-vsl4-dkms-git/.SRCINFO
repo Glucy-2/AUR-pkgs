@@ -1,0 +1,29 @@
+pkgbase = iomemory-vsl4-dkms-git
+	pkgdesc = Linux kernel driver for Fusion-io / SanDisk ioMemory VSL4 PCIe flash storage (DKMS)
+	pkgver = 4.3.7.r348.g72ace76
+	pkgrel = 2
+	url = https://github.com/RemixVSL/iomemory-vsl4
+	install = iomemory-vsl4-dkms-git.install
+	arch = x86_64
+	license = BSD-3-Clause
+	license = LicenseRef-custom
+	makedepends = git
+	depends = dkms
+	depends = glibc
+	depends = libgcc
+	depends = libstdc++
+	depends = perl
+	depends = util-linux-libs
+	optdepends = fio-util-vsl4-bin: command-line utilities (fio-status, fio-format, fio-update-iodrive) and udev persistent naming
+	provides = iomemory-vsl4=4.3.7.r348.g72ace76
+	provides = iomemory-vsl4-dkms=4.3.7.r348.g72ace76
+	provides = iomemory-vsl4-git=4.3.7.r348.g72ace76
+	conflicts = iomemory-vsl4
+	conflicts = iomemory-vsl4-dkms
+	conflicts = iomemory-vsl4-git
+	options = !strip
+	options = !debug
+	source = git+https://github.com/RemixVSL/iomemory-vsl4.git
+	sha256sums = SKIP
+
+pkgname = iomemory-vsl4-dkms-git

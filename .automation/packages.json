@@ -254,6 +254,27 @@
     ]
   },
   {
+    "pkgbase": "iomemory-vsl4-dkms-git",
+    "enabled": false,
+    "detector": "disabled",
+    "upstream": null,
+    "files": [
+      "PKGBUILD",
+      ".SRCINFO",
+      "iomemory-vsl4-dkms-git.install"
+    ]
+  },
+  {
+    "pkgbase": "fio-vsl4-bin",
+    "enabled": false,
+    "detector": "disabled",
+    "upstream": null,
+    "files": [
+      "PKGBUILD",
+      ".SRCINFO"
+    ]
+  },
+  {
     "pkgbase": "sherpa-onnx-bin",
     "enabled": false,
     "detector": "disabled",

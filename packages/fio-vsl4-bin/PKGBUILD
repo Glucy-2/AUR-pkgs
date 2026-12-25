@@ -1,0 +1,112 @@
+# Maintainer: Glucy2 <glucy-2@outlook.com>
+
+pkgbase=fio-vsl4-bin
+pkgname=(
+  'fio-util-vsl4-bin'
+  'fio-firmware-vsl4'
+)
+pkgver=4.3.7.1205
+_fwver=4.3.7-20200113
+_commit=0bca66ffc7a94d73db688012cb2bb73ab689d99d
+pkgrel=1
+pkgdesc="Utilities and firmware for Fusion-io / SanDisk ioMemory VSL4 PCIe flash storage"
+arch=('x86_64')
+url="https://github.com/RemixVSL/vsl_downloads"
+license=('LicenseRef-custom')
+options=('!strip' '!debug')
+source=(
+  "https://raw.githubusercontent.com/RemixVSL/vsl_downloads/${_commit}/vsl4/fio-util_${pkgver}-1.0_amd64.deb"
+  "https://raw.githubusercontent.com/RemixVSL/vsl_downloads/${_commit}/vsl4/fusion_${_fwver}.fff.tgz.partaa"
+  "https://raw.githubusercontent.com/RemixVSL/vsl_downloads/${_commit}/vsl4/fusion_${_fwver}.fff.tgz.partab"
+  "https://raw.githubusercontent.com/RemixVSL/vsl_downloads/${_commit}/vsl4/fusion_${_fwver}.fff.tgz.partac"
+  "https://raw.githubusercontent.com/RemixVSL/vsl_downloads/${_commit}/vsl4/fusion_${_fwver}.fff.tgz.partad"
+  "https://raw.githubusercontent.com/RemixVSL/vsl_downloads/${_commit}/vsl4/fusion_${_fwver}.fff.tgz.partae"
+)
+noextract=(
+  "fio-util_${pkgver}-1.0_amd64.deb"
+  "fusion_${_fwver}.fff.tgz.partaa"
+  "fusion_${_fwver}.fff.tgz.partab"
+  "fusion_${_fwver}.fff.tgz.partac"
+  "fusion_${_fwver}.fff.tgz.partad"
+  "fusion_${_fwver}.fff.tgz.partae"
+)
+sha256sums=(
+  '87405430e2d6e77c8078400d6c7a0f82d99af1ada75b9aa8ea0cb1ca6e7060ab'
+  'c5d0c0323fc946478fcf0a4638a4dc9f464a2325a762b9857fb951db1aa709e2'
+  '425c0430f39075744e79cba49959539ea5025101cc60d5c2623fd6071e9cc1ff'
+  '711b47b8d646352f6d8bef083c3e24b26521ab22360f39881e11b0d97c1b312a'
+  '7831e4e626a8546232658e8c9dce9d1c1cd633f8d524bb6415c0cf074cdff29a'
+  'a60b78a2f2b93744644fdcacbf473b29358cf604193e19945c21f2ba576e7542'
+)
+
+prepare() {
+  rm -rf deb deb-root
+  mkdir -p deb deb-root
+  bsdtar -xf "${srcdir}/fio-util_${pkgver}-1.0_amd64.deb" -C deb
+  bsdtar -xf deb/data.tar.xz -C deb-root
+
+  cat "${srcdir}/fusion_${_fwver}.fff.tgz.part"* | tar -xzf - -C "${srcdir}"
+}
+
+package_fio-util-vsl4-bin() {
+  pkgdesc="Command-line utilities for Fusion-io / SanDisk ioMemory VSL4 PCIe flash storage"
+  depends=(
+    'bash'
+    'bzip2'
+    'coreutils'
+    'glibc'
+    'grep'
+    'libgcc'
+    'libstdc++'
+    'pciutils'
+    'sed'
+  )
+  optdepends=(
+    'iomemory-vsl4: VSL4 kernel driver and libvsl_4.so'
+    'fio-firmware-vsl4: VSL4 firmware archive for fio-update-iodrive'
+  )
+  provides=(
+    "fio-util=${pkgver}"
+    "fio-util-vsl4=${pkgver}"
+  )
+  conflicts=(
+    'fio-util'
+    'fio-util-vsl4'
+    'fio-sanitize'
+    'iodrive-util'
+  )
+  backup=('etc/modprobe.d/iomemory-vsl4.conf')
+
+  install -dm755 "${pkgdir}/usr/bin"
+  cp -r --preserve=mode deb-root/usr/bin/. "${pkgdir}/usr/bin/"
+
+  install -dm755 "${pkgdir}/usr/share/man/man8"
+  cp -r --preserve=mode deb-root/usr/share/man/man8/. "${pkgdir}/usr/share/man/man8/"
+
+  install -Dm644 deb-root/lib/udev/rules.d/95-fio.rules \
+    "${pkgdir}/usr/lib/udev/rules.d/95-fio.rules"
+  install -Dm644 deb-root/etc/modprobe.d/iomemory-vsl4.conf \
+    "${pkgdir}/etc/modprobe.d/iomemory-vsl4.conf"
+
+  install -Dm644 deb-root/usr/share/doc/fio-util/copyright \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -dm755 "${pkgdir}/usr/share/licenses/${pkgname}"
+  gzip -dc deb-root/usr/share/doc/fio/NOTICE.fio-utils.gz \
+    > "${pkgdir}/usr/share/licenses/${pkgname}/NOTICE.fio-utils"
+  chmod 644 "${pkgdir}/usr/share/licenses/${pkgname}/NOTICE.fio-utils"
+}
+
+package_fio-firmware-vsl4() {
+  pkgdesc="Firmware archive for Fusion-io / SanDisk ioMemory VSL4 PCIe flash storage"
+  arch=('any')
+  optdepends=(
+    'fio-util-vsl4-bin: fio-update-iodrive utility to flash firmware'
+  )
+  provides=("fio-firmware=${pkgver}")
+  conflicts=('fio-firmware')
+
+  install -Dm644 "${srcdir}/fusion_${_fwver}.fff" \
+    "${pkgdir}/usr/share/fusionio/images/fusion_${_fwver}.fff"
+  install -Dm644 deb-root/usr/share/doc/fio-util/copyright \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

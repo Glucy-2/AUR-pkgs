@@ -1,0 +1,10 @@
+post_install() {
+  cat <<'EOF'
+==> NOTE: For Linux kernels >= 5.4, Fusion-io ioMemory devices require
+    IOMMU passthrough kernel parameters to function properly:
+      - Intel systems: iommu=pt
+      - AMD systems:   amd_iommu=on iommu=pt
+==> WARNING: This is an unofficial community-maintained driver.
+    Back up your data before use.
+EOF
+}

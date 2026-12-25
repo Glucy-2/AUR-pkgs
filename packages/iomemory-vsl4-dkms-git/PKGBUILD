@@ -1,0 +1,107 @@
+# Maintainer: Glucy2 <glucy-2@outlook.com>
+
+_pkgname=iomemory-vsl4
+pkgname=${_pkgname}-dkms-git
+pkgver=4.3.7.r348.g72ace76
+pkgrel=1
+pkgdesc="Linux kernel driver for Fusion-io / SanDisk ioMemory VSL4 PCIe flash storage (DKMS)"
+arch=('x86_64')
+url="https://github.com/RemixVSL/${_pkgname}"
+license=('BSD-3-Clause' 'LicenseRef-custom')
+depends=(
+  'dkms'
+  'glibc'
+  'libgcc'
+  'libstdc++'
+  'perl'
+  'util-linux-libs'
+)
+makedepends=('git')
+optdepends=(
+  'fio-util-vsl4-bin: command-line utilities (fio-status, fio-format, fio-update-iodrive) and udev persistent naming'
+)
+provides=(
+  "${_pkgname}=${pkgver}"
+  "${_pkgname}-dkms=${pkgver}"
+  "${_pkgname}-git=${pkgver}"
+)
+conflicts=(
+  "${_pkgname}"
+  "${_pkgname}-dkms"
+  "${_pkgname}-git"
+)
+options=('!strip' '!debug')
+install="${pkgname}.install"
+source=("git+${url}.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "${_pkgname}"
+  printf '4.3.7.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+  cd "${_pkgname}"
+
+  local _src_dirs=("root/usr/src/${_pkgname}-"*)
+  local _src_dir="${_src_dirs[0]}"
+
+  # Make kfio_config.sh compatible with Linux 7.x+ BTF and Clang/LLVM kernels:
+  # 1. Disable BTF generation for temporary probe modules (avoids resolve_btfids failure).
+  # 2. Allow unused-but-set-variable in probe snippets under Clang -Werror.
+  # 3. Preserve LLVM/CC/LD toolchain vars across env -i so Clang kernels probe with Clang.
+  # 4. Move nested function out of kfioc_check_handle_sysrq_is_u8 (unsupported by Clang).
+  sed -i \
+    -e "s|ccflags-y+='-Wall|CONFIG_DEBUG_INFO_BTF_MODULES= ccflags-y+='-Wall -Wno-unused-but-set-variable|" \
+    -e 's|env -i PATH="${PATH}" make|env -i PATH="${PATH}" ${LLVM:+LLVM="$LLVM"} ${LLVM_IAS:+LLVM_IAS="$LLVM_IAS"} ${CC:+CC="$CC"} ${LD:+LD="$LD"} make|' \
+    "${_src_dir}/kfio_config.sh"
+  perl -0777 -i -pe \
+    's/void kfioc_check_handle_sysrq_is_u8\(void\)\n\{\n    void t_handle_sysreq\(u8 key\) \{\};/static void t_handle_sysreq(u8 key) {}\nvoid kfioc_check_handle_sysrq_is_u8(void)\n{/' \
+    "${_src_dir}/kfio_config.sh"
+
+  # Make module_operations.sh work outside a git checkout and under DKMS build dirs.
+  sed -i \
+    -e 's#kname=$(uname -r)#kname=${DKMS_KERNEL_VERSION:-$(uname -r)}#' \
+    -e 's#release=$(git describe --tag)#release=$(git describe --tag 2>/dev/null || true)#' \
+    -e 's#tag=$(git rev-parse --short HEAD)#tag=${VERSION:-$(git rev-parse --short HEAD 2>/dev/null || true)}#' \
+    -e 's#^MODULE_VER=.*#MODULE_VER=4.3.7#' \
+    "${_src_dir}/module_operations.sh"
+
+  # Use Arch /usr/bin/blkid path in udev rules.
+  sed -i 's|/sbin/blkid|/usr/bin/blkid|g' tools/udev/rules.d/60-persistent-fio.rules
+}
+
+package() {
+  cd "${_pkgname}"
+
+  local _src_dirs=("root/usr/src/${_pkgname}-"*)
+  local _src_dir="${_src_dirs[0]}"
+  local _gitrev="${pkgver##*.g}"
+
+  install -dm755 "${pkgdir}/usr/src/${_pkgname}-${pkgver}"
+  cp -r --preserve=mode "${_src_dir}/." "${pkgdir}/usr/src/${_pkgname}-${pkgver}/"
+
+  # Update dkms.conf after pkgver() runs so PACKAGE_VERSION matches the install dir,
+  # disable -Werror for Clang kernel compatibility, and drop deprecated CLEAN directive.
+  sed -i \
+    -e "s|^PACKAGE_VERSION=.*|PACKAGE_VERSION=${pkgver}|" \
+    -e 's|^MAKE=.*|MAKE="'\''make'\'' DKMS_KERNEL_VERSION=$kernelver MODULE_VERSION='"${_gitrev}"' PORT_NO_WERROR=1"|' \
+    -e '/^CLEAN=/d' \
+    "${pkgdir}/usr/src/${_pkgname}-${pkgver}/dkms.conf"
+
+  install -Dm755 "root/usr/lib/fio/libvsl_4.so" "${pkgdir}/usr/lib/fio/libvsl_4.so"
+  ln -s libvsl_4.so "${pkgdir}/usr/lib/fio/libvsl.so.1"
+  ln -s libvsl_4.so "${pkgdir}/usr/lib/fio/libvsl.so"
+
+  install -Dm644 "root/etc/ld.so.conf.d/fio.conf" "${pkgdir}/etc/ld.so.conf.d/fio.conf"
+  install -Dm644 "tools/udev/rules.d/60-persistent-fio.rules" \
+    "${pkgdir}/usr/lib/udev/rules.d/60-persistent-fio.rules"
+
+  install -Dm644 "README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+  install -Dm644 "root/usr/share/doc/iomemory-vsl4/License" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "root/usr/share/doc/iomemory-vsl4/NOTICE.iomemory-vsl" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/NOTICE.iomemory-vsl"
+  install -Dm644 "root/usr/share/doc/fio/NOTICE.libvsl_4" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/NOTICE.libvsl_4"
+}

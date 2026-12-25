@@ -135,6 +135,17 @@ __pycache__/
 !/packages/whatcable-plasmoid-git/PKGBUILD
 !/packages/whatcable-plasmoid-git/.SRCINFO
 !/packages/whatcable-plasmoid-git/.gitignore
+!/packages/iomemory-vsl4-dkms-git/
+/packages/iomemory-vsl4-dkms-git/*
+!/packages/iomemory-vsl4-dkms-git/PKGBUILD
+!/packages/iomemory-vsl4-dkms-git/.SRCINFO
+!/packages/iomemory-vsl4-dkms-git/.gitignore
+!/packages/iomemory-vsl4-dkms-git/iomemory-vsl4-dkms-git.install
+!/packages/fio-vsl4-bin/
+/packages/fio-vsl4-bin/*
+!/packages/fio-vsl4-bin/PKGBUILD
+!/packages/fio-vsl4-bin/.SRCINFO
+!/packages/fio-vsl4-bin/.gitignore
 !/packages/honk-core/
 /packages/honk-core/*
 !/packages/honk-core/PKGBUILD
