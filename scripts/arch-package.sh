@@ -42,6 +42,7 @@ case "$pkgbase" in
     xmtr|xmtr-bin) required_entry=/usr/bin/xmtr ;;
     vento|vento-bin) required_entry=/usr/bin/vento ;;
     lapower|lapower-bin) required_entry=/usr/bin/lapower ;;
+    vkpeak-bin) required_entry=/usr/bin/vkpeak ;;
     *) printf 'Unknown or disabled package: %s\n' "$pkgbase" >&2; exit 2 ;;
 esac
 [[ "$entry" == "$required_entry" && -f /verify.py && -d /work/recipe && ! -L /work/recipe ]]

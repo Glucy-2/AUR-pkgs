@@ -195,6 +195,17 @@
     ]
   },
   {
+    "pkgbase": "vkpeak-bin",
+    "enabled": true,
+    "detector": "github-release",
+    "upstream": "nihui/vkpeak",
+    "tag_prefix": "",
+    "files": [
+      "PKGBUILD",
+      ".SRCINFO"
+    ]
+  },
+  {
     "pkgbase": "honk-core",
     "enabled": false,
     "detector": "disabled",

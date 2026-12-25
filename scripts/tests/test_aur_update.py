@@ -32,6 +32,23 @@ class ReleaseTests(unittest.TestCase):
             result = update.github_release({'upstream': 'o/r'}, 'pkgver="8"\n', info)
         self.assertEqual(result['fields'], {'pkgver': '9'})
 
+    def test_empty_tag_prefix_matches_bare_numeric_releases(self):
+        releases = [
+            {'tag_name': '20260527', 'draft': True},
+            {'tag_name': '20260526', 'prerelease': True},
+            {'tag_name': 'v20260525'},
+            {'tag_name': '20260524-rc1'},
+            {'tag_name': '20250531'},
+            {'tag_name': '20260112'},
+        ]
+        self.assertEqual(update.highest_release(releases, tag_prefix='')['tag_name'], '20260112')
+        release = {'tag_name': '20260527', 'assets': [{'name': 'vkpeak-20260527-linux.zip'}]}
+        info = {'source_x86_64': ['https://github.com/nihui/vkpeak/releases/download/20260112/vkpeak-20260112-linux.zip']}
+        with patch.object(update, 'fetch', return_value=__import__('json').dumps([release]).encode()):
+            result = update.github_release({'upstream': 'nihui/vkpeak', 'tag_prefix': ''}, 'pkgver="20260112"\n', info)
+        self.assertEqual(result['fields'], {'pkgver': '20260527'})
+        self.assertEqual(result['source'], 'https://github.com/nihui/vkpeak/releases/tag/20260527')
+
     def test_all_enabled_packages_are_in_alphabetical_order(self):
         names = [row['pkgbase'] for row in update.packages('all')]
         self.assertEqual(names, sorted(names))

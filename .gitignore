@@ -99,6 +99,11 @@ __pycache__/
 !/packages/vento-bin/PKGBUILD
 !/packages/vento-bin/.SRCINFO
 !/packages/vento-bin/.gitignore
+!/packages/vkpeak-bin/
+/packages/vkpeak-bin/*
+!/packages/vkpeak-bin/PKGBUILD
+!/packages/vkpeak-bin/.SRCINFO
+!/packages/vkpeak-bin/.gitignore
 !/packages/lapower/
 /packages/lapower/*
 !/packages/lapower/PKGBUILD

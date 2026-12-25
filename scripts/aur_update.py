@@ -94,18 +94,23 @@ def replace_scalar(recipe, key, value):
     return re.sub(r'^' + re.escape(key) + r'=.*$', f'{key}="{value}"', recipe, flags=re.M)
 
 
-def highest_release(releases, compare=vercmp):
+def highest_release(releases, compare=vercmp, tag_prefix='v'):
     best = None
+    pattern = re.compile(re.escape(tag_prefix) + r'[0-9]+(?:\.[0-9]+)*')
     for release in releases:
         tag = release.get('tag_name', '')
-        if release.get('draft') or release.get('prerelease') or not re.fullmatch(r'v[0-9]+(?:\.[0-9]+)*', tag):
+        if release.get('draft') or release.get('prerelease') or not pattern.fullmatch(tag):
             continue
-        if best is None or compare(tag[1:], best['tag_name'][1:]) > 0:
+        version = tag[len(tag_prefix):]
+        if best is None or compare(version, best['tag_name'][len(tag_prefix):]) > 0:
             best = release
     return best
 
 
 def github_release(row, recipe, info):
+    tag_prefix = row.get('tag_prefix', 'v')
+    if not isinstance(tag_prefix, str):
+        raise ValueError('Invalid tag_prefix')
     releases = []
     page = 1
     while True:
@@ -116,10 +121,10 @@ def github_release(row, recipe, info):
         if len(batch) < 30:
             break
         page += 1
-    release = highest_release(releases)
+    release = highest_release(releases, tag_prefix=tag_prefix)
     if release is None:
         return {'candidate_version': scalar(recipe, 'pkgver'), 'source': f"https://api.github.com/repos/{row['upstream']}/releases", 'fields': {}, 'message': 'No matching stable numeric release; unchanged'}
-    version = release['tag_name'][1:]
+    version = release['tag_name'][len(tag_prefix):]
     assets = {a['name'] for a in release.get('assets', [])}
     current = scalar(recipe, 'pkgver')
     required = []
@@ -134,7 +139,7 @@ def github_release(row, recipe, info):
     missing = sorted(set(required) - assets)
     if missing:
         raise ValueError('Candidate release missing exact architecture assets: ' + ', '.join(missing))
-    return {'candidate_version': version, 'source': release.get('html_url', f"https://github.com/{row['upstream']}/releases/tag/v{version}"), 'fields': {'pkgver': version}, 'message': 'Highest stable numeric release by Arch vercmp'}
+    return {'candidate_version': version, 'source': release.get('html_url', f"https://github.com/{row['upstream']}/releases/tag/{tag_prefix}{version}"), 'fields': {'pkgver': version}, 'message': 'Highest stable numeric release by Arch vercmp'}
 
 
 def inspect_package(row):
