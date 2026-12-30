@@ -1,5 +1,6 @@
 import importlib.util
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 from unittest.mock import patch
@@ -67,3 +68,23 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unique'):
             update.replace_scalar('pkgver=1\npkgver=2\n', 'pkgver', '3')
         self.assertEqual(update.replace_scalar('pkgver=1\npkgdesc="version 1"\n', 'pkgver', '2'), 'pkgver="2"\npkgdesc="version 1"\n')
+
+    def test_run_retry_succeeds_after_transient_failure(self):
+        err = subprocess.CalledProcessError(128, ['git', 'clone'], stderr='transient error')
+        cleaned = []
+        with patch.object(update, 'run', side_effect=[err, err, 'ok']) as mocked_run, \
+                patch.object(update.time, 'sleep') as mocked_sleep:
+            result = update.run_retry(['git', 'clone'], attempts=4, delay=5, cleanup=lambda: cleaned.append(True))
+        self.assertEqual(result, 'ok')
+        self.assertEqual(mocked_run.call_count, 3)
+        self.assertEqual(len(cleaned), 2)
+        self.assertEqual([c.args[0] for c in mocked_sleep.call_args_list], [5, 10])
+
+    def test_run_retry_raises_with_stderr_after_exhaustion(self):
+        err = subprocess.CalledProcessError(128, ['git', 'ls-remote'], stderr='fatal: unable to access AUR')
+        with patch.object(update, 'run', side_effect=err) as mocked_run, \
+                patch.object(update.time, 'sleep') as mocked_sleep:
+            with self.assertRaisesRegex(RuntimeError, 'after 3 attempts.*exit 128.*unable to access AUR'):
+                update.run_retry(['git', 'ls-remote'], attempts=3, delay=2)
+        self.assertEqual(mocked_run.call_count, 3)
+        self.assertEqual([c.args[0] for c in mocked_sleep.call_args_list], [2, 4])

@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -23,6 +24,22 @@ def package_dir(name):
 
 def run(args, cwd=None, **kwargs):
     return subprocess.run(args, cwd=cwd, check=True, text=True, capture_output=True, **kwargs).stdout.strip()
+
+
+def run_retry(args, cwd=None, attempts=4, delay=5, cleanup=None, **kwargs):
+    last = None
+    for attempt in range(1, attempts + 1):
+        try:
+            return run(args, cwd=cwd, **kwargs)
+        except subprocess.CalledProcessError as exc:
+            last = exc
+            if attempt < attempts:
+                if cleanup is not None:
+                    cleanup()
+                time.sleep(delay * attempt)
+    detail = (last.stderr or last.stdout or '').strip()
+    suffix = f': {detail}' if detail else ''
+    raise RuntimeError(f'Command {args!r} failed after {attempts} attempts (exit {last.returncode}){suffix}') from last
 
 
 def registry():
@@ -172,7 +189,7 @@ def aur_url(name):
 
 
 def remote_head(url):
-    output = run(['git', 'ls-remote', url, 'refs/heads/master']).split()
+    output = run_retry(['git', 'ls-remote', url, 'refs/heads/master']).split()
     if len(output) != 2 or not re.fullmatch('[0-9a-f]{40}', output[0]):
         raise ValueError(f'Cannot resolve existing AUR master: {url}')
     return output[0]

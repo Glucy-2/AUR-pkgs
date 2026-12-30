@@ -108,7 +108,7 @@ def vcs_source(recipe, commit=None):
 
 def upstream_head(recipe):
     _, source = moving_source(recipe)
-    output = core.run(['git', 'ls-remote', source.removeprefix('git+'), 'HEAD'])
+    output = core.run_retry(['git', 'ls-remote', source.removeprefix('git+'), 'HEAD'])
     heads = [parts[0] for line in output.splitlines() if len(parts := line.split()) == 2 and parts[1] == 'HEAD']
     if len(heads) != 1 or not re.fullmatch('[0-9a-f]{40}', heads[0]):
         raise ValueError('Cannot resolve upstream default branch HEAD')
@@ -227,7 +227,10 @@ def check(row, work_dir, result_dir):
         result['new_version'] = version(proposed['PKGBUILD'].decode(), original_info)
         result['stage'] = 'aur-baseline'
         aur = work / 'aur.git'
-        core.run(['git', 'clone', '--bare', '--', core.aur_url(name), str(aur)])
+        core.run_retry(
+            ['git', 'clone', '--bare', '--', core.aur_url(name), str(aur)],
+            cleanup=lambda: shutil.rmtree(aur, ignore_errors=True),
+        )
         head = core.run(['git', 'rev-parse', 'refs/heads/master'], cwd=aur)
         aur_files = {}
         for filename in row['files']:
